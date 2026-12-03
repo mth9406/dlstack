@@ -1,0 +1,28 @@
+# Smoke test: Diffusion-DPO through a LoRA adapter on a randomly initialized DiT and random preference pairs.
+# A real run loads the pre-trained model, such as Custom with checkpoint: runs/.../final/ema.pt.
+model:
+  class_path: lab.models.Custom
+  init_args:
+    module:
+      class_path: lab.models.DiT
+      init_args: {image_size: 16, in_channels: 3, patch_size: 4, hidden_size: 64, depth: 2, num_heads: 4, num_classes: 0}
+data:
+  class_path: lab.data.SyntheticImagePairs
+  init_args: {num_samples: 64, resolution: 16, channels: 3}
+objective:
+  class_path: lab.objectives.DiffusionDPO
+  init_args:
+    base:
+      class_path: lab.objectives.FlowMatching
+    beta: 1000.0
+optimizer:
+  class_path: torch.optim.AdamW
+  init_args: {lr: 1.0e-4, weight_decay: 0.0}
+scheduler:
+  class_path: lab.schedulers.WarmupConstant
+tracker:
+  class_path: lab.utils.tracking.MLflowTracker
+lora: {r: 4, lora_alpha: 4, target_modules: [qkv, proj]}
+sampling: {every: 10, num_images: 4, steps: 8}
+train: {max_steps: 10, micro_batch_size: 4, mixed_precision: "no", num_workers: 0, log_every: 5, eval_every: 10, eval_batches: 2, save_every: 10}
+run: {experiment: smoke, name: diffusion_ft_tiny}

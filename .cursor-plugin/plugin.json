@@ -2,7 +2,7 @@
 	"name": "pstack",
 	"displayName": "pstack",
 	"version": "0.15.50",
-	"description": "if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence.",
+	"description": "Deep-learning research agent for designing, training, and evaluating LLM/VLM and diffusion/flow-matching models on Hugging Face and Accelerate. Research rules enforced in a project template, approval gates for runs, data, and test splits.",
 	"author": {
 		"name": "Lauren Tan"
 	},
@@ -12,10 +12,10 @@
 	"logo": "assets/logo.png",
 	"keywords": [
 		"pstack",
-		"poteto-mode",
+		"dl-mode",
 		"workflow",
 		"principles",
-		"agent-style",
+		"deep-learning",
 		"subagents",
 		"unslop"
 	],

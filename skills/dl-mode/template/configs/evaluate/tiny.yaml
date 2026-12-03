@@ -1,0 +1,17 @@
+# Smoke test: validation loss and perplexity of the lm_pretrain smoke run, on 4 batches (tagged nonstandard).
+# Run `make train RECIPE=lm_pretrain CONFIG=configs/lm_pretrain/tiny.yaml` first.
+suites:
+  - class_path: lab.eval.LMLikelihood
+    init_args:
+      model:
+        class_path: lab.models.HFPretrained
+        init_args: {name_or_path: runs/smoke/lm_pretrain_tiny/seed0/final, dtype: float32, processor_class: null, attn_implementation: null}
+      data:
+        class_path: lab.data.SyntheticTokens
+        init_args: {vocab_size: 384, seq_len: 64, num_samples: 512}
+      metrics: [loss, perplexity]
+      max_batches: 4
+target_run: runs/smoke/lm_pretrain_tiny/seed0
+tracker:
+  class_path: lab.utils.tracking.MLflowTracker
+split: val

@@ -1,0 +1,11 @@
+# One node, data parallel. Precision comes from the experiment config (train.mixed_precision or trainer_args.bf16).
+compute_environment: LOCAL_MACHINE
+distributed_type: MULTI_GPU
+mixed_precision: 'no'
+num_machines: 1
+num_processes: 8
+machine_rank: 0
+gpu_ids: all
+rdzv_backend: static
+same_network: true
+use_cpu: false
