@@ -1,14 +1,14 @@
 ---
 name: dl-help
-description: Guides users through pstack setup, /dl-mode, the research project template, and picking the skill, playbook, or principle for a deep-learning research task. Type /dl-help with a question.
+description: Guides users through dlstack setup, /dl-mode, the research project template, and picking the skill, playbook, or principle for a deep-learning research task. Type /dl-help with a question.
 disable-model-invocation: true
 ---
 
 # DL help
 
-Answer the user's question about pstack, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a pstack run spends real tokens, so let them send the prompt.
+Answer the user's question about dlstack, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a dlstack run spends real tokens, so let them send the prompt.
 
-A message that asks for work, such as "use pstack to add a DiT variant", is not a help question. Read [`dl-mode`](../dl-mode/SKILL.md) and do the work under it.
+A message that asks for work, such as "use dlstack to add a DiT variant", is not a help question. Read [`dl-mode`](../dl-mode/SKILL.md) and do the work under it.
 
 This file maps questions to the skills that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map.
 
@@ -22,15 +22,15 @@ Infer the need from the message. If it is still unclear, ask one multiple-choice
 - Pick a skill for a situation
 - Fix a run that went wrong
 
-No pstack settings file (`~/.claude/rules/pstack-models.md` in Claude Code, `~/.cursor/rules/pstack-models.mdc` in Cursor) means `/setup-pstack` hasn't run, so every role uses its default model. Mention it once, when the question is about setup or cost.
+No dlstack settings file (`~/.claude/rules/dlstack-models.md` in Claude Code, `~/.cursor/rules/dlstack-models.mdc` in Cursor) means `/setup-dlstack` hasn't run, so every role uses its default model. Mention it once, when the question is about setup or cost.
 
 ## Get set up
 
-1. Install pstack as a plugin in Claude Code or Cursor from this repository.
-2. Run [`/setup-pstack`](../setup-pstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes the settings file, which applies to new sessions.
+1. Install dlstack as a plugin in Claude Code or Cursor from this repository.
+2. Run [`/setup-dlstack`](../setup-dlstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes the settings file, which applies to new sessions.
 3. Start a project from the template (next section), then start a real task with `/dl-mode`, a goal, and a check that can pass or fail.
 
-If cost is the worry: pstack spends extra tokens on subagents and review panels. Rerun `/setup-pstack` with a smaller budget, or set roles to `inherit-parent`. Save `/dl-mode` for work that needs rigor.
+If cost is the worry: dlstack spends extra tokens on subagents and review panels. Rerun `/setup-dlstack` with a smaller budget, or set roles to `inherit-parent`. Save `/dl-mode` for work that needs rigor.
 
 ## Start a research project
 
@@ -79,10 +79,10 @@ The default answer is `/dl-mode`. Name a skill directly when the user wants more
 | Vet a throughput, latency, or MFU number before reporting it | [`/benchmark-checklist`](../benchmark-checklist/SKILL.md) |
 | Run a large or cross-cutting change, or one to review after stepping away | [`/figure-it-out`](../figure-it-out/SKILL.md) |
 | Keep a decision log during a run, and review it afterward | [`/show-me-your-work`](../show-me-your-work/SKILL.md) |
-| Pick a model for each role and a reasoning budget | [`/setup-pstack`](../setup-pstack/SKILL.md) |
+| Pick a model for each role and a reasoning budget | [`/setup-dlstack`](../setup-dlstack/SKILL.md) |
 | Turn what a finished task taught into skill edits | [`/reflect`](../reflect/SKILL.md) |
 | Stop agents from repeating the same mistakes in this repo | [`/correct`](../correct/SKILL.md) |
-| Find their way around pstack | `/dl-help` |
+| Find their way around dlstack | `/dl-help` |
 
 If a skill directory next to this one is missing from the table, read its frontmatter and route by its description.
 
@@ -110,7 +110,7 @@ Principles are one-rule skills that `/dl-mode` reads and cites in its replies. U
 | Multi-node launch hangs | Ask for Bug fix with `NCCL_DEBUG=INFO` logs from every node, addresses masked. |
 | The pre-commit hook fails on `configs/_options` | Run `make -f env/Makefile config-options` and commit the result with the code. |
 | The agent waits for approval overnight | The approval gates stop it by design. Approve the budget up front, and start long jobs yourself before leaving. |
-| A new model choice had no effect | The settings from `/setup-pstack` apply to new sessions. Start one. |
+| A new model choice had no effect | The settings from `/setup-dlstack` apply to new sessions. Start one. |
 | The reply claims success from code that only compiles | Ask for the run directory and the loss curve. That's the prove-it-works principle. |
 
 For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers.

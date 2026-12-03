@@ -1,17 +1,17 @@
 {
-	"name": "pstack",
-	"displayName": "pstack",
+	"name": "dlstack",
+	"displayName": "dlstack",
 	"version": "0.15.50",
 	"description": "Deep-learning research agent for designing, training, and evaluating LLM/VLM and diffusion/flow-matching models on Hugging Face and Accelerate. Research rules enforced in a project template, approval gates for runs, data, and test splits.",
 	"author": {
 		"name": "Lauren Tan"
 	},
-	"homepage": "https://github.com/cursor/plugins/tree/main/pstack",
-	"repository": "https://github.com/cursor/plugins",
+	"homepage": "https://github.com/mth9406/dlstack",
+	"repository": "https://github.com/mth9406/dlstack",
 	"license": "MIT",
 	"logo": "assets/logo.png",
 	"keywords": [
-		"pstack",
+		"dlstack",
 		"dl-mode",
 		"workflow",
 		"principles",

@@ -1,17 +1,17 @@
 ---
-name: setup-pstack
-description: Configure which models pstack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
+name: setup-dlstack
+description: Configure which models dlstack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for /setup-dlstack, "configure dlstack models", "dlstack budget", or changing dlstack's model choices.
 ---
 
-# Setup pstack
+# Setup dlstack
 
-Write pstack's model settings, one model per role:
+Write dlstack's model settings, one model per role:
 
-- **Cursor:** `~/.cursor/rules/pstack-models.mdc`, an always-applied rule.
-- **Claude Code:** `~/.claude/rules/pstack-models.md`. Claude Code loads every file in `~/.claude/rules/` into each new session.
-- **Every other harness** (Codex, Pi, OpenCode, and others): `~/.agents/pstack-models.md`. These harnesses don't load it on their own, so pstack skills read this file when they pick a model.
+- **Cursor:** `~/.cursor/rules/dlstack-models.mdc`, an always-applied rule.
+- **Claude Code:** `~/.claude/rules/dlstack-models.md`. Claude Code loads every file in `~/.claude/rules/` into each new session.
+- **Every other harness** (Codex, Pi, OpenCode, and others): `~/.agents/dlstack-models.md`. These harnesses don't load it on their own, so dlstack skills read this file when they pick a model.
 
-"The settings file" below means the file for your harness. In Claude Code, if that file is missing, read `~/.agents/pstack-models.md` instead, where older versions of this skill wrote it.
+"The settings file" below means the file for your harness.
 
 ## Steps
 
@@ -55,10 +55,10 @@ Write the settings file with the `# defaults: 3` line, a `# budget` line with th
 
 ```
 ---
-description: pstack per-role model choices (overrides skill defaults)
+description: dlstack per-role model choices (overrides skill defaults)
 alwaysApply: true
 ---
-# pstack model configuration. One line per role. Delete a line to fall back to the skill default.
+# dlstack model configuration. One line per role. Delete a line to fall back to the skill default.
 # `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit the subagent `model` and spawn a general-purpose subagent). Alias entries in a panel list still count toward its fan-out.
 # defaults: 3
 # budget: large (xhigh)
@@ -75,4 +75,4 @@ interrogate reviewers: claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-
 
 ### 6. Confirm
 
-Tell the user which file was written. In Cursor and Claude Code, it applies to new sessions. In other harnesses, pstack skills read `~/.agents/pstack-models.md` when they pick a model. Re-running this skill updates it.
+Tell the user which file was written. In Cursor and Claude Code, it applies to new sessions. In other harnesses, dlstack skills read `~/.agents/dlstack-models.md` when they pick a model. Re-running this skill updates it.

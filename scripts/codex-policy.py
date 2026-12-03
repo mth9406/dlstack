@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Give Codex the explicit-only mark that pstack skills already carry.
+"""Give Codex the explicit-only mark that dlstack skills already carry.
 
 Codex ignores `disable-model-invocation: true` in SKILL.md frontmatter and reads
 `agents/openai.yaml` instead. For every skill with that mark, this writes

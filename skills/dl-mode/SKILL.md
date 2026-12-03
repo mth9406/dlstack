@@ -117,7 +117,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Use `subagent_type: "dl-agent"` for any subagent you spawn directly inside a playbook step.** The chat that receives `/dl-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own `subagent_type`. Respect it. Subagents follow the same Approval gates and Security rules. A subagent never launches training, installs packages, downloads, or commits. It hands the command back to you, and you ask the owner.
 
-**Defaults for every subagent call.** Run in the background, pass file pointers instead of inlined context, and set an explicit model per role. `/setup-pstack` writes the pstack settings file (`~/.claude/rules/pstack-models.md` in Claude Code, `~/.cursor/rules/pstack-models.mdc` in Cursor, `~/.agents/pstack-models.md` elsewhere), whose per-role lines override the defaults below and the role models in `arena`, `swarm`, and `interrogate`. A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model` and spawn a general-purpose subagent. Playbooks read these lines:
+**Defaults for every subagent call.** Run in the background, pass file pointers instead of inlined context, and set an explicit model per role. `/setup-dlstack` writes the dlstack settings file (`~/.claude/rules/dlstack-models.md` in Claude Code, `~/.cursor/rules/dlstack-models.mdc` in Cursor, `~/.agents/dlstack-models.md` elsewhere), whose per-role lines override the defaults below and the role models in `arena`, `swarm`, and `interrogate`. A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model` and spawn a general-purpose subagent. Playbooks read these lines:
 
 - `feature, refactoring`: Implement, Feature, Refactoring, Pretrain, Post-train.
 - `bug-fix`: Bug fix.
@@ -138,7 +138,7 @@ You own every subagent's work. Review the diff and write your own summary.
 
 ## Harness
 
-pstack runs in Claude Code and Cursor. Map the generic terms in this skill, its playbooks, and the routed skills like this.
+dlstack runs in Claude Code and Cursor. Map the generic terms in this skill, its playbooks, and the routed skills like this.
 
 - **Subagents.** `Task` means your subagent tool: `Agent` in Claude Code, `Task` in Cursor. Drop parameters your tool doesn't have. In Claude Code, the model name sets the family (`opus`, `sonnet`, `fable`) and the `effort` option sets the level. Cursor puts both in the slug.
 - **`dl-agent`.** Where it isn't registered as a subagent, spawn a general-purpose subagent whose prompt starts with: "Read <this file's absolute path> in full, including its Principles section, before any work." Then give the task.

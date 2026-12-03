@@ -1,4 +1,4 @@
-# pstack, deep-learning research edition
+# dlstack, deep-learning research edition
 
 A fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan ([poteto](https://x.com/poteto)), refocused on one job: designing, implementing, training, and evaluating **LLM/VLM and diffusion/flow-matching models**, for pre-training and post-training. The upstream skills for rigorous agent work stay. The web, PR-automation, and formal-verification skills are gone. A research mode, research playbooks, and a project template take their place.
 
@@ -17,7 +17,7 @@ A fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren
 
 ## Start
 
-1. Run [`/setup-pstack`](./skills/setup-pstack/SKILL.md) once to pick a model for each role and a reasoning budget.
+1. Run [`/setup-dlstack`](./skills/setup-dlstack/SKILL.md) once to pick a model for each role and a reasoning budget.
 2. Start a project: copy [`skills/dl-mode/template/`](./skills/dl-mode/template/) into an empty folder, put raw data under `data/raw/`, and run `make -f env/Makefile setup`. The template's [README](./skills/dl-mode/template/README.md) has the commands.
 3. Type `/dl-mode` with a goal and a check that can pass or fail.
 
@@ -88,14 +88,14 @@ Unsure which skill or playbook fits? Ask [`/dl-help`](./skills/dl-help/SKILL.md)
 | [`/no-comments`](./skills/no-comments/SKILL.md) | strip comments before review |
 | [`/unslop`](./skills/unslop/SKILL.md), [`/technical-writing`](./skills/technical-writing/SKILL.md), [`/bro`](./skills/bro/SKILL.md) | prose: remove AI tells, write to a standard, restate plainly |
 | [`/reflect`](./skills/reflect/SKILL.md), [`/correct`](./skills/correct/SKILL.md) | turn lessons and repeated corrections into structure |
-| [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | pick models per role |
+| [`/setup-dlstack`](./skills/setup-dlstack/SKILL.md) | pick models per role |
 
 Principles are one-rule skills under `skills/principle-*`. `dl-mode` indexes them and cites the ones that shaped a decision.
 
 ## Changes from upstream
 
 - Removed: TypeScript, web UI, bot UI, catch-up video, statechart, verification and formal-verification generators, `automate-me`, the experience-first principle, the PR babysit, shipping, and autopilot playbooks, visual parity, runtime forensics, worktree cleanup, skill eval, the benny automation pack, the mirror assets, and the guide.
-- Renamed: `poteto-mode` to `dl-mode`, `poteto-agent` to `dl-agent`, `poteto-help` to `dl-help`.
+- Renamed: the plugin from `pstack` to `dlstack` (Claude Code commands are `/dlstack:<name>`), `setup-pstack` to `setup-dlstack`, the model settings file to `dlstack-models.md`, `poteto-mode` to `dl-mode`, `poteto-agent` to `dl-agent`, and `poteto-help` to `dl-help`.
 - Autonomy became approval gates. The never-block principle now covers only reversible drafts.
 - Added: the research rules, seven research playbooks, the project template, and `hf-training-best-practices`.
 - `scripts/codex-policy.py` writes each explicit-only skill's `agents/openai.yaml`. Run it from the repository root after adding or re-marking a skill.
