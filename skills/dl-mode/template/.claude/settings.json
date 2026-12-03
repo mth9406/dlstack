@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\""
+            "command": "for p in python3 python; do \"$p\" -c 'import sys; sys.exit(sys.version_info < (3, 8))' 2>/dev/null && exec \"$p\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\"; done; echo 'guard.py: no Python 3 on PATH, so this call was not checked' >&2; exit 1"
           }
         ]
       }

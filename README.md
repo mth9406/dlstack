@@ -11,7 +11,20 @@ A fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren
 
 ## Install
 
-**Claude Code.** Copy or symlink every folder under `skills/` into `~/.claude/skills/` (or a project's `.claude/skills/`), and the files under `agents/` into `~/.claude/agents/`. Keep the skills side by side, because `dl-mode` finds the others at `../<name>/SKILL.md`. [`docs/harness/claude-code.md`](./docs/harness/claude-code.md) maps the Cursor names that remain in some skills.
+**Claude Code, as personal skills (simplest).** Clone the repository and link its skills and agents into `~/.claude/`. Commands have no prefix (`/dl-mode`), and `git pull` updates them.
+
+```bash
+git clone https://github.com/mth9406/dlstack.git ~/dlstack
+mkdir -p ~/.claude/skills ~/.claude/agents
+ln -s ~/dlstack/skills/* ~/.claude/skills/
+ln -s ~/dlstack/agents/*.md ~/.claude/agents/
+```
+
+Link every skill, not a subset, because `dl-mode` finds the others at `../<name>/SKILL.md`. Start a new Claude Code session after linking.
+
+**Claude Code, as a plugin.** This repository is also its own plugin marketplace: `claude plugin marketplace add mth9406/dlstack`, then `claude plugin install dlstack@dlstack`. Commands then take the plugin prefix, such as `/dlstack:dl-mode`. Use one install method, not both, or every skill appears twice.
+
+[`docs/harness/claude-code.md`](./docs/harness/claude-code.md) maps the Cursor names that remain in some skills.
 
 **Cursor.** Load this folder as a plugin. [`.cursor-plugin/plugin.json`](./.cursor-plugin/plugin.json) points at `skills/` and `agents/`.
 

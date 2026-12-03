@@ -1,0 +1,13 @@
+{
+  "name": "dlstack",
+  "owner": {
+    "name": "swhur"
+  },
+  "plugins": [
+    {
+      "name": "dlstack",
+      "source": "./",
+      "description": "Deep-learning research agent: dl-mode, research playbooks, and a Hugging Face + Accelerate project template."
+    }
+  ]
+}

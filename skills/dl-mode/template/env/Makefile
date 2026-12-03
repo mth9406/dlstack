@@ -1,6 +1,6 @@
 # Run from the project root: make -f env/Makefile <target>, or from env/: make <target>.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
-PY ?= python
+PY ?= $(shell command -v python3 >/dev/null 2>&1 && echo python3 || echo python)
 IMAGE ?= lab:latest
 RECIPE ?= lm_pretrain
 CONFIG ?= configs/$(RECIPE)/tiny.yaml

@@ -26,7 +26,7 @@ No dlstack settings file (`~/.claude/rules/dlstack-models.md` in Claude Code, `~
 
 ## Get set up
 
-1. Install dlstack as a plugin in Claude Code or Cursor from this repository.
+1. Install dlstack. The simplest way in Claude Code is to clone the repository and link `skills/*` into `~/.claude/skills/` and `agents/*.md` into `~/.claude/agents/`, as the [README](../../README.md) shows. Commands are then `/dl-mode` with no prefix. A plugin install also works and adds the `/dlstack:` prefix.
 2. Run [`/setup-dlstack`](../setup-dlstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes the settings file, which applies to new sessions.
 3. Start a project from the template (next section), then start a real task with `/dl-mode`, a goal, and a check that can pass or fail.
 

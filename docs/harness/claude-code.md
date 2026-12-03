@@ -9,7 +9,7 @@ dlstack skills use Cursor names. In Claude Code, read this file once per session
 | `Task` | `Agent` |
 | `AskQuestion` | `AskUserQuestion`. In `-p` mode it is absent, so ask in plain text. |
 | Open a todolist, or copy steps into the todolist tool | Use `TodoWrite` if the session offers it. Otherwise keep the list in your reply and update it at each phase. |
-| Run another dlstack skill (`/name` or "the **name** skill") | `Read` `<dlstack>/skills/<name>/SKILL.md` and follow it. The `Skill` tool refuses most dlstack skills. When you tell the user to type it, write `/dlstack:<name>`. |
+| Run another dlstack skill (`/name` or "the **name** skill") | `Read` `<dlstack>/skills/<name>/SKILL.md` and follow it. The `Skill` tool refuses most dlstack skills. When you tell the user to type it, write `/<name>` for a skills-folder install, or `/dlstack:<name>` for a plugin install. |
 | `Grep`, `Glob` | `Bash` with `rg` when the session has no `Grep` or `Glob`. |
 
 ## Subagent fields
@@ -17,8 +17,8 @@ dlstack skills use Cursor names. In Claude Code, read this file once per session
 | Cursor | Claude Code |
 | --- | --- |
 | `subagent_type: generalPurpose` | `subagent_type: "general-purpose"` |
-| `dl-agent`, `comment-sicko` | `dlstack:dl-agent`, `dlstack:comment-sicko` |
-| The `model:` line in `dl-agent`'s file | It holds a Cursor slug. Pass `model` and `effort` on every `Agent` call that spawns `dlstack:dl-agent`, mapped with the Models table, so that slug never reaches the API. |
+| `dl-agent`, `comment-sicko` | The same names when the agents are linked into `~/.claude/agents/`. `dlstack:dl-agent`, `dlstack:comment-sicko` for a plugin install. If one name is rejected, try the other. |
+| The `model:` line in `dl-agent`'s file | It is `opus`. Pass `model` and `effort` on every `Agent` call that spawns `dl-agent`, mapped with the Models table, so the role's level applies. |
 | `readonly: true` | `subagent_type: "Explore"`. It keeps `Bash`, so the brief also says "do not edit files", and you check `git status` afterward. |
 | `readonly: false` | `general-purpose`. It keeps the session's MCP servers. |
 | `environment: "cloud"` | `isolation: "worktree"`. Name the branch or commit the worker checks out. |

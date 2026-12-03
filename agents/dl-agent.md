@@ -2,7 +2,7 @@
 name: dl-agent
 description: Delegate subagent for code-writing and helper tasks spawned during a `/dl-mode` run. Use for delegates, not as the runner for `/dl-mode` itself. Spawn a fresh `dl-agent` for each new task, and resume one only in the strict cases that dl-mode's Subagents section names. Reads the `dl-mode` skill's `SKILL.md` in full before any work, including its research rules, approval gates, and Principles index. Substituting a general-purpose agent skips that read and drifts.
 is_background: true
-model: claude-opus-5-5-xhigh-fast
+model: opus
 ---
 
 # DL subagent
