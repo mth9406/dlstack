@@ -7,7 +7,7 @@
     {
       "name": "dlstack",
       "source": "./",
-      "description": "Deep-learning research agent: dl-mode, research playbooks, and a Hugging Face + Accelerate project template."
+      "description": "Deep-learning research agent: dl-mode, research playbooks, and a guard hook for Hugging Face + Accelerate projects."
     }
   ]
 }

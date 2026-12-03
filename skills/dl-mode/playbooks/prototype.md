@@ -6,7 +6,7 @@ The one playbook where the Laziness Protocol's "smallest change" and the verific
 
 1. Scope the decision the prototype exists to make: which block, which loss, which schedule, which data mix, or which implementation is faster. No decision means no prototype. Route to Implement.
 2. Gather prior art when the design space is open. Summarize what published work tried and how it compared, and let the owner pick directions before building. Skip when the direction is set.
-3. Build throwaway in a scratch folder outside `src/`, or as a tiny config plus a scratch module selected by `class_path`. Keep it the smallest script that answers the question: tiny width and depth, synthetic or small local data, a few hundred steps on one GPU. No tests, no abstractions.
+3. Build throwaway in a scratch folder outside the project's source tree, or as a tiny config plus a scratch module selected by config. Keep it the smallest script that answers the question: tiny width and depth, synthetic or small local data, a few hundred steps on one GPU. No tests, no abstractions.
 4. When comparing alternatives, make each one a config switch over the same script, with data, steps, optimizer, and seeds held equal. This is the **exhaust-the-design-space** principle skill made cheap.
 5. Ask to run all variants as one batch, with the total GPU time. Observe the thing you are deciding: loss curves, gradient norms, throughput, memory, or samples. Run at least two seeds when the gap is small, because one seed can't separate a small gap from noise.
 6. Present alternatives, tradeoffs, and a recommendation. The output is the decision plus the throwaway artifact, not shippable code. Hand the chosen direction to **Implement** (or `architect` for the shape) for the real build.

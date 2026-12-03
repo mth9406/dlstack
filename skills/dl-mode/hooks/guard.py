@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Claude Code PreToolUse hook for this project.
+"""Claude Code PreToolUse hook that enforces dl-mode's raw-data, credential, and approval rules in any project.
 
 Blocks (exit 2, reason on stderr):
-  - any write, move, or delete that targets data/raw (raw data never changes);
+  - any write, move, or delete that targets the raw-data folder (raw data never changes);
   - reading or editing credentials: .env*, *.pem, id_rsa*, id_ed25519*, id_ecdsa*, ~/.ssh, ~/.aws, ~/.kube.
 Asks the user first (permissionDecision "ask"):
-  - training, evaluation, or cluster launches; the final test evaluation;
+  - training, evaluation, or cluster launches;
   - package installs; git commit and git push.
 
+The raw-data folder is DLSTACK_RAW_DIR, relative to the project root, and defaults to data/raw. Add the project's
+own launch commands to ASK_RULES.
+
 Shell commands are checked by their arguments and redirections. Writes hidden inside a script (python -c,
-heredocs) are not visible here; the data/MANIFEST.sha256 check at the start of every run catches those.
+heredocs, find -delete, xargs) are not visible here. A checksum of the raw data, checked before each run,
+catches those.
 """
 
 import json
@@ -20,7 +24,7 @@ import sys
 from pathlib import Path
 
 PROJECT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()).resolve()
-RAW = PROJECT / "data" / "raw"
+RAW = PROJECT / os.environ.get("DLSTACK_RAW_DIR", "data/raw")
 
 SECRET_NAME = re.compile(r"^(\.env(\..*)?|.*\.pem|id_rsa.*|id_ed25519.*|id_ecdsa.*)$", re.IGNORECASE)
 SECRET_DIRS = {".ssh", ".aws", ".kube"}
@@ -35,10 +39,8 @@ DESTINATION = {"cp", "rsync", "install", "scp"}
 WRAPPERS = {"sudo", "command", "nohup", "time", "nice", "exec", "env"}
 
 ASK_RULES = [
-    (re.compile(r"--confirm_final_test|\bmake\b[^;&|\n]*\btest\b"), "final test-split evaluation: the test split is used once, for the reported numbers"),
-    (re.compile(r"\baccelerate\s+launch\b|\btorchrun\b|\bdeepspeed\s|\bsbatch\b|\bsrun\b|launch_multinode\.sh"), "training or evaluation launch"),
-    (re.compile(r"\bmain\.py\s+(lm_pretrain|diffusion_pretrain|sft|dpo|grpo|diffusion_ft|evaluate)\b(?![^\n]*(--print_config|--help|\s-h\b))"), "training or evaluation launch"),
-    (re.compile(r"\bmake\b[^;&|\n]*\b(train|train-multi|slurm|eval)\b"), "training or evaluation launch"),
+    (re.compile(r"\baccelerate\s+launch\b|\btorchrun\b|\bdeepspeed\s|\bsbatch\b|\bsrun\b"), "training or evaluation launch"),
+    (re.compile(r"\bmake\b[^;&|\n]*\b(train|eval)\b"), "training or evaluation launch"),
     (re.compile(r"\b(pip3?|uv\s+pip|conda|mamba)\s+install\b|\buv\s+(add|sync)\b|\bapt(-get)?\s+install\b"), "package install"),
     (re.compile(r"\bgit\s+(commit|push)\b"), "git commit or push"),
 ]
@@ -57,7 +59,7 @@ def inside(path: Path, root: Path) -> bool:
 
 
 def touches_raw(path: Path) -> bool:
-    """True for data/raw, anything inside it, and any folder that contains it."""
+    """True for the raw-data folder, anything inside it, and any folder that contains it."""
     return inside(path, RAW) or inside(RAW, path)
 
 
@@ -91,7 +93,7 @@ def check_bash(command: str, cwd: Path) -> None:
     for segment in SEPARATORS.split(command):
         for target in REDIRECT.findall(segment):
             if inside(resolve(target, cwd), RAW):
-                block("redirecting output into data/raw; raw data never changes. Write to data/processed instead.")
+                block("redirecting output into the raw-data folder; raw data never changes. Write processed data elsewhere.")
         tokens = words(segment)
         if not tokens:
             continue
@@ -100,21 +102,21 @@ def check_bash(command: str, cwd: Path) -> None:
         if name == "cd":
             cwd = resolve(paths[0], cwd) if paths else Path.home()
         elif name in MUTATING and any(touches_raw(resolve(p, cwd)) for p in paths):
-            block(f"`{name}` on data/raw; raw data never changes.")
+            block(f"`{name}` on the raw-data folder; raw data never changes.")
         elif name in DESTINATION:
             dest = [args[i + 1] for i, a in enumerate(args[:-1]) if a in ("-t", "--target-directory")] or paths[-1:]
             if any(inside(resolve(d, cwd), RAW) for d in dest):
-                block(f"`{name}` into data/raw; raw data never changes. Copy into data/processed instead.")
+                block(f"`{name}` into the raw-data folder; raw data never changes. Copy processed data elsewhere.")
         elif name in ("sed", "perl") and any(a.startswith("-i") for a in args) and any(inside(resolve(p, cwd), RAW) for p in paths):
-            block("in-place edit inside data/raw.")
+            block("in-place edit inside the raw-data folder.")
         elif name == "tee" and any(inside(resolve(p, cwd), RAW) for p in paths):
-            block("`tee` into data/raw.")
+            block("`tee` into the raw-data folder.")
         elif name == "dd" and any(a.startswith("of=") and inside(resolve(a[3:], cwd), RAW) for a in args):
-            block("`dd` into data/raw.")
+            block("`dd` into the raw-data folder.")
         elif name in ("tar", "unzip", "7z"):
             dest = [args[i + 1] for i, a in enumerate(args[:-1]) if a in ("-C", "-d", "--directory")]
             if any(inside(resolve(d, cwd), RAW) for d in dest):
-                block("extracting into data/raw. Extract into data/processed, or add new raw data by hand and rerun tools/manifest.py create --force.")
+                block("extracting into the raw-data folder. Extract elsewhere, or have the owner add new raw data by hand.")
     for pattern, reason in ASK_RULES:
         if pattern.search(command):
             ask(reason)
@@ -133,7 +135,7 @@ def main() -> None:
     elif tool in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
         path = resolve(data.get("file_path") or data.get("notebook_path") or "", cwd)
         if touches_raw(path):
-            block("editing data/raw; raw data never changes. Write processed data to data/processed.")
+            block("editing the raw-data folder; raw data never changes. Write processed data elsewhere.")
         if is_secret(path):
             block("editing a credential file.")
     elif tool == "Read":

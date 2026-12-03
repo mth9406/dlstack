@@ -1,6 +1,6 @@
 ---
 name: dl-help
-description: Guides users through dlstack setup, /dl-mode, the research project template, and picking the skill, playbook, or principle for a deep-learning research task. Type /dl-help with a question.
+description: Guides users through dlstack setup, /dl-mode, the guard hook, and picking the skill, playbook, or principle for a deep-learning research task. Type /dl-help with a question.
 disable-model-invocation: true
 ---
 
@@ -28,20 +28,18 @@ No dlstack settings file (`~/.claude/rules/dlstack-models.md` in Claude Code, `~
 
 1. Install dlstack. The simplest way in Claude Code is to clone the repository and link `skills/*` into `~/.claude/skills/` and `agents/*.md` into `~/.claude/agents/`, as the [README](../../README.md) shows. Commands are then `/dl-mode` with no prefix. A plugin install also works and adds the `/dlstack:` prefix.
 2. Run [`/setup-dlstack`](../setup-dlstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes the settings file, which applies to new sessions.
-3. Start a project from the template (next section), then start a real task with `/dl-mode`, a goal, and a check that can pass or fail.
+3. Set up the project (next section), then start a real task with `/dl-mode`, a goal, and a check that can pass or fail.
 
 If cost is the worry: dlstack spends extra tokens on subagents and review panels. Rerun `/setup-dlstack` with a smaller budget, or set roles to `inherit-parent`. Save `/dl-mode` for work that needs rigor.
 
 ## Start a research project
 
-The template is at [`dl-mode/template/`](../dl-mode/template/). Its [README](../dl-mode/template/README.md) has the layout and commands, and its [CLAUDE.md](../dl-mode/template/CLAUDE.md) maps each research rule to the code that enforces it.
+dlstack works on top of an existing codebase. It ships no project code.
 
-1. Copy `template/` into an empty folder.
-2. Put the raw data under `data/raw/`, then run `make -f env/Makefile setup`. It initializes git, installs the pre-commit hook, and writes `data/MANIFEST.sha256`.
-3. Build the environment: `make -f env/Makefile build shell` for Docker, or install `env/requirements.in` on top of PyTorch.
-4. Set `MLFLOW_TRACKING_URI` to the team's MLflow server, or leave it unset for `./mlruns`.
-5. Run a smoke test: `make -f env/Makefile train RECIPE=lm_pretrain`, which uses `configs/lm_pretrain/tiny.yaml` and downloads nothing.
-6. Copy `configs/_options/<recipe>.yaml` to start a real experiment config.
+1. Open the project in Claude Code and start with `/dl-mode`. Its first session maps each research rule to what the project already has, such as a metric list, a raw-data checksum, a config system, and table scripts, and names the rules with no enforcement.
+2. Install the guard hook from [`dl-mode/hooks/`](../dl-mode/hooks/README.md). It blocks writes to the raw-data folder and asks before launches, installs, and commits.
+3. Set `MLFLOW_TRACKING_URI` to the team's MLflow server. For a local store, MLflow 3 needs SQLite, such as `sqlite:///mlruns/mlflow.db`.
+4. Keep a tiny config that trains on synthetic or small local data and downloads nothing. Every change is checked against it first.
 
 Downloads from Hugging Face Hub, Docker registries, and benchmark sites depend on the organization's allowed list. Without access, use local paths or an internal mirror (`HF_ENDPOINT`, `HF_HUB_OFFLINE=1`).
 
@@ -108,7 +106,6 @@ Principles are one-rule skills that `/dl-mode` reads and cites in its replies. U
 | A table mixes numbers from different protocols | Ask for Model eval: one protocol per table, others tagged nonstandard. |
 | The resumed run's loss jumps | Some state wasn't restored. Ask for Bug fix with the run directory. |
 | Multi-node launch hangs | Ask for Bug fix with `NCCL_DEBUG=INFO` logs from every node, addresses masked. |
-| The pre-commit hook fails on `configs/_options` | Run `make -f env/Makefile config-options` and commit the result with the code. |
 | The agent waits for approval overnight | The approval gates stop it by design. Approve the budget up front, and start long jobs yourself before leaving. |
 | A new model choice had no effect | The settings from `/setup-dlstack` apply to new sessions. Start one. |
 | The reply claims success from code that only compiles | Ask for the run directory and the loss curve. That's the prove-it-works principle. |

@@ -7,15 +7,15 @@ Swap in the real paths, models, and done checks. Informal wording works.
 - `/in-your-own-words <long or messy ask>`
 - `/sharpen <the prompt you're about to send>`
 - `/dl-mode investigate why val loss plateaus at step <n> in runs/<exp>/<name>. give me what we know, which logs you read, and your best hypotheses. don't change any code yet.`
-- `use /how to understand how the diffusion_ft recipe builds the reference model. then /why it's done that way.`
+- `use /how to understand how our diffusion fine-tuning builds the reference model. then /why it's done that way.`
 - `/recall my work on <topic> from last week.`
 - `/dl-mode take over this branch. read the decision log, find what's done, and continue. don't redo finished work.`
 
 ## Design and implement
 
 - `/dl-mode design a <block> variant for the DiT. compare it to adaLN-Zero at tiny scale on the same data and seeds. val loss and throughput. let me approve the GPU time first.`
-- `/dl-mode add <objective> as a new objective. tiny config, regenerate configs/_options, smoke run after I approve.`
-- `/dl-mode add <dataset> under data/. raw stays untouched, processing writes to data/processed. pin the hub revision. draft the bib entry.`
+- `/dl-mode add <objective> as a new objective. tiny config, smoke run after I approve.`
+- `/dl-mode add <dataset>. raw stays untouched, processing writes to a separate folder. pin the hub revision. draft the bib entry.`
 - `/dl-mode we need <feature>. /architect it first, tensor shapes included. let me review before code.`
 - `/arena implement <module> from this spec. three attempts, merge the best.`
 

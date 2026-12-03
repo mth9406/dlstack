@@ -2,7 +2,7 @@
 	"name": "dlstack",
 	"displayName": "dlstack",
 	"version": "0.15.50",
-	"description": "Deep-learning research agent for designing, training, and evaluating LLM/VLM and diffusion/flow-matching models on Hugging Face and Accelerate. Research rules enforced in a project template, approval gates for runs, data, and test splits.",
+	"description": "Deep-learning research agent for designing, training, and evaluating LLM/VLM and diffusion/flow-matching models on Hugging Face and Accelerate. Research rules, a guard hook, and approval gates for runs, data, and test splits.",
 	"author": {
 		"name": "Lauren Tan"
 	},

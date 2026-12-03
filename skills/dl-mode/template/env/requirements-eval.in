@@ -1,7 +1,0 @@
-# Evaluation harnesses named in src/lab/eval/registry.py. They download benchmark data and Inception weights
-# on first use; mirror them in advance where external downloads are not allowed.
-lm_eval>=0.4.0
-clean-fid>=0.1.35
-torch-fidelity>=0.3.0
-# vLLM rollouts for grpo (use_vllm: true) need a vllm version that the installed trl supports; add it here
-# after checking trl's documentation for that version.

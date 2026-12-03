@@ -1,11 +1,11 @@
 # dlstack, deep-learning research edition
 
-A fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan ([poteto](https://x.com/poteto)), refocused on one job: designing, implementing, training, and evaluating **LLM/VLM and diffusion/flow-matching models**, for pre-training and post-training. The upstream skills for rigorous agent work stay. The web, PR-automation, and formal-verification skills are gone. A research mode, research playbooks, and a project template take their place.
+A fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan ([poteto](https://x.com/poteto)), refocused on one job: designing, implementing, training, and evaluating **LLM/VLM and diffusion/flow-matching models**, for pre-training and post-training. The upstream skills for rigorous agent work stay. The web, PR-automation, and formal-verification skills are gone. A research mode and research playbooks take their place. dlstack works on top of your existing codebase and ships no project code.
 
 ## What you get
 
 - **`/dl-mode`**: the entry point. It matches the task to a playbook, follows the owner's research rules, and stops at approval gates before anything that spends GPU time, touches data, or leaves the machine.
-- **A project template** ([`skills/dl-mode/template/`](./skills/dl-mode/template/)). Hugging Face Transformers, diffusers, TRL, and PEFT on Accelerate, configured with jsonargparse `class_path` YAML and tracked in MLflow. Recipes cover LM pre-training, diffusion and flow-matching pre-training, SFT, DPO, GRPO, diffusion fine-tuning with Diffusion-DPO, and evaluation. The same code runs on one GPU, one node, or several nodes with Slurm.
+- **A guard hook** ([`skills/dl-mode/hooks/`](./skills/dl-mode/hooks/README.md)) for any project. It blocks writes to raw data and reads of credential files, and asks before training launches, package installs, and git commits and pushes.
 - **[`/hf-training-best-practices`](./skills/hf-training-best-practices/SKILL.md)**: rules for Accelerate loops, checkpoints, DDP vs ZeRO vs FSDP, MLflow, TRL, PEFT, diffusers, and speed.
 - The upstream skills and principles: `architect`, `arena`, `swarm`, `interrogate`, `how`, `why`, `teach`, `benchmark-checklist`, `show-me-your-work`, `unslop`, `technical-writing`, and the rest.
 
@@ -31,7 +31,7 @@ Link every skill, not a subset, because `dl-mode` finds the others at `../<name>
 ## Start
 
 1. Run [`/setup-dlstack`](./skills/setup-dlstack/SKILL.md) once to pick a model for each role and a reasoning budget.
-2. Start a project: copy [`skills/dl-mode/template/`](./skills/dl-mode/template/) into an empty folder, put raw data under `data/raw/`, and run `make -f env/Makefile setup`. The template's [README](./skills/dl-mode/template/README.md) has the commands.
+2. In your project, install the [guard hook](./skills/dl-mode/hooks/README.md).
 3. Type `/dl-mode` with a goal and a check that can pass or fail.
 
 ```
@@ -42,23 +42,20 @@ Unsure which skill or playbook fits? Ask [`/dl-help`](./skills/dl-help/SKILL.md)
 
 ## Research rules
 
-[`dl-mode`](./skills/dl-mode/SKILL.md) holds the full list. The template's [CLAUDE.md](./skills/dl-mode/template/CLAUDE.md) maps each rule to the code that enforces it.
+[`dl-mode`](./skills/dl-mode/SKILL.md) holds the full list. They hold in any codebase. In the first session on a project, `/dl-mode` maps each rule to what the project already has and names the rules nothing enforces there.
 
-| Rule | Enforced by |
-|---|---|
-| Report only widely used metrics with a fixed implementation and protocol. Discuss any new one first | metric registry that rejects unknown names |
-| Raw data never changes | guard hook, sha256 manifest checked at every run, pinned Hub revisions |
-| Datasets and baselines cited once, in `references.bib` | `bib_check.py` in the pre-commit hook |
-| Paper-level experiment settings | `make_setting.py` generates them from saved configs |
-| Extensible code. Model, objective, optimizer, scheduler, data, and recipe in separate files, loaded from config | `class_path` configs, `configs/_options/` regenerated and checked at commit |
-| HF + Accelerate, MLflow, Docker and Makefile in `env/` | template |
-| Every run saves its config and provenance | run metadata writer |
-| Fast training and evaluation | `speed-opt` playbook, efficiency logging (throughput, MFU) |
-| Mean ± std over seeds, isolated test split, efficiency columns in LaTeX tables | `make_table.py`, test-split lock, `test_log.tsv` |
+- Report only widely used metrics with a fixed implementation and protocol. Discuss any new one first.
+- Raw data never changes. Hub models and datasets are pinned to a commit.
+- Datasets and baselines are cited once, in the bibliography.
+- Experiment settings are written at paper level and derived from saved configs.
+- Model, objective, optimizer, scheduler, data, and reward live in separate files, selected by config.
+- Every run saves its config and provenance.
+- Training and evaluation are as fast as the hardware allows, measured before and after each change.
+- Results are mean ± std over seeds, selected on val, with the test split read once and efficiency columns in the table.
 
 ## Approval gates
 
-`/dl-mode` asks before it adds a metric, runs the final test evaluation, writes under `data/raw`, installs packages, launches training or evaluation, downloads models or data, deletes runs, commits, or pushes. Code changes go through the editor's diff prompt. The template's `.claude/hooks/guard.py` blocks writes to raw data and reads of credential files, and asks for confirmation on launches, installs, the test split, and git commits and pushes.
+`/dl-mode` asks before it adds a metric, runs the final test evaluation, writes to raw data, installs packages, launches training or evaluation, downloads models or data, deletes runs, commits, or pushes. Code changes go through the editor's diff prompt. The guard hook blocks writes to raw data and reads of credential files, and asks for confirmation on launches, installs, and git commits and pushes.
 
 ## Playbooks
 
@@ -110,7 +107,7 @@ Principles are one-rule skills under `skills/principle-*`. `dl-mode` indexes the
 - Removed: TypeScript, web UI, bot UI, catch-up video, statechart, verification and formal-verification generators, `automate-me`, the experience-first principle, the PR babysit, shipping, and autopilot playbooks, visual parity, runtime forensics, worktree cleanup, skill eval, the benny automation pack, the mirror assets, and the guide.
 - Renamed: the plugin from `pstack` to `dlstack` (Claude Code commands are `/dlstack:<name>`), `setup-pstack` to `setup-dlstack`, the model settings file to `dlstack-models.md`, `poteto-mode` to `dl-mode`, `poteto-agent` to `dl-agent`, and `poteto-help` to `dl-help`.
 - Autonomy became approval gates. The never-block principle now covers only reversible drafts.
-- Added: the research rules, seven research playbooks, the project template, and `hf-training-best-practices`.
+- Added: the research rules, seven research playbooks, the guard hook, and `hf-training-best-practices`.
 - `scripts/codex-policy.py` writes each explicit-only skill's `agents/openai.yaml`. Run it from the repository root after adding or re-marking a skill.
 
 ## License
