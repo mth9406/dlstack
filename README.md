@@ -48,7 +48,9 @@ Unsure which skill or playbook fits? Ask [`/dl-help`](./skills/dl-help/SKILL.md)
 - Raw data never changes. Hub models and datasets are pinned to a commit.
 - Datasets and baselines are cited once, in the bibliography.
 - Experiment settings are written at paper level and derived from saved configs.
-- Model, objective, optimizer, scheduler, data, and reward live in separate files, selected by config.
+- Entry points, library code, configs, and outputs are separate. Model, objective, optimizer, scheduler, data, and reward live in separate files, selected by config.
+- Main holds production code. An ablation that fits as a config switch goes on main, defaulting to the baseline. One that would dirty the code runs on an `ablation/<name>` branch, is kept as a tag, and only its results return to main. Sweeps are generated, not copied.
+- The environment lives in the repo at `docker/` (Dockerfile and Makefile), with machine-specific values in a gitignored `local.mk`.
 - Every run saves its config and provenance.
 - Training and evaluation are as fast as the hardware allows, measured before and after each change.
 - Results are mean ± std over seeds, selected on val, with the test split read once and efficiency columns in the table.

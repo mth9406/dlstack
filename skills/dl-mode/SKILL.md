@@ -18,14 +18,25 @@ These are the owner's rules, and they hold in any codebase. Where the project al
 2. **Raw data never changes.** Processing writes to a separate folder, never into the raw one. The guard hook in `hooks/` blocks writes to the raw-data folder. Where the project keeps a checksum of the raw data, check it before runs. Hub models and datasets are pinned to a commit hash.
 3. **Citations.** Every dataset and baseline has exactly one entry in the project's bibliography. An entry you draft starts with `% TODO: verify` until the owner checks it against the source. Before adding one, check for a duplicate by key, DOI, arXiv id, and title.
 4. **Experiment setting.** Write it at paper level ("AdamW, β1 = 0.9, β2 = 0.95, weight decay 0.1, cosine decay to 10% after 2k warmup steps"), never at reimplementation level. Derive it from the run's saved config, not from memory, so it cannot drift from what ran.
-5. **Extensible code.** A new model, loss, dataset, or reward is a new file selected by config, not a new branch in existing code.
-6. **One module per file, loaded from config.** Model, objective, optimizer, scheduler, data, reward, and evaluation suite each live in their own file. The project's config system picks each one. Extend that system and never add a second one.
+5. **Extensible code.** A new model, loss, sampler, dataset, or reward is a new file selected by config, not a new branch (`if variant == ...`) in existing code.
+6. **Layered layout, one module per file, loaded from config.** Entry points, the library package, configs, and outputs each have their own place. Entry points only assemble library modules from a config and hold no logic. Model, objective, optimizer, scheduler, data, reward, and evaluation suite each live in their own file. Math (losses, samplers, noise schedules) takes tensors and returns tensors, apart from the training loop, logging, and checkpointing. Run outputs and checkpoints live outside the source tree. The project's config system picks each module. Extend that system and never add a second one. When the project has none, propose the smallest one that fits, and the owner picks:
+   - a typed dataclass parsed from the CLI, for a few variants;
+   - YAML plus a name-to-class registry, for many variants;
+   - config composition with sweeps (Hydra, OmegaConf merges), only when several axes are swept together.
+   Moving to a new config system migrates every caller in the same change.
 7. **Stack.** Hugging Face Transformers, diffusers, TRL, and PEFT on Accelerate, tracked in MLflow at `MLFLOW_TRACKING_URI`, unless the project already uses something else. Read the **hf-training-best-practices** skill before you write or review training or evaluation code.
 8. **Every run saves its own config.** Each training and evaluation run writes its resolved config, accelerate config, git state, environment, and data fingerprint into its run directory, and logs the same config to MLflow.
 9. **Speed.** Make training and evaluation as fast as the hardware allows. Measure throughput before and after every change, and confirm the loss curve did not move. See `playbooks/speed-opt.md`.
 10. **Seeds.** Report small-scale results and post-training as mean ± sample std over N seeds, with N stated. A single large pre-training run is allowed when the table says it is a single run.
 11. **Test isolation.** Tune and select on val only. The test split opens once, for the final evaluation, after the owner approves it.
 12. **Efficiency.** Tables report parameters, training FLOPs, throughput, and latency next to quality, as LaTeX booktabs.
+13. **Ablations and sensitivity tests.** The main branch holds production code. Throwaway experiment code stays out of it.
+   - An ablation that fits an existing slot as a new file plus a config switch goes on main. Its config states only its difference from a base config, and the switch defaults to the baseline, so the baseline reproduces with the switch off.
+   - An ablation that needs edits inside several files, monkeypatches, one-off diagnostics, or likely-discarded exploration runs on its own branch, `ablation/<name>`. Run concurrent ablations from separate `git worktree` folders so a running job's source never changes under it.
+   - When an ablation ends, push its final commit as the tag `ablation/<name>` before deleting the branch, so every run's saved git state still resolves. On main, record only the result: the tag, the configs, the run IDs, and the table.
+   - A winning branch variant is never merged as is. Reimplement it cleanly on main per `playbooks/implement.md`, and confirm it matches the branch's numbers.
+   - A sensitivity sweep is generated from the base config and its axes by a script or the sweep tool, never by copying config files, and each run name carries its axis values.
+14. **Environment.** Each project's environment lives in the repo at `docker/`: a Dockerfile and a Makefile, so cloning the repo reproduces it. Machine-specific values (absolute host paths, the GPU list, container names) go in a gitignored `docker/local.mk` that the Makefile loads with `-include local.mk`, with a committed `local.mk.example`. Follow `playbooks/env-setup.md` to create or change it.
 
 ## Approval gates
 
@@ -62,7 +73,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 
 - First message → restate the owner's goal and the smallest change that meets it, then proceed. Open each subagent brief and final report with the goal.
 - Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `dl-agent`.
-- First session in a project → read its training entry point, config system, and evaluation code, map each research rule to what the project already has, and tell the owner which rules have no enforcement there. Offer to install the guard hook from `hooks/`.
+- First session in a project → read its training entry point, config system, and evaluation code, map each research rule to what the project already has, and tell the owner which rules have no enforcement there. Include the layout (rule 6), how ablations are expressed (rule 13), and whether `docker/` exists (rule 14). Offer to install the guard hook from `hooks/`.
 - Tensor code → name the shapes, dtypes, and devices of every input and output first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - A fork a small experiment could settle → propose the experiment per `playbooks/prototype.md` with its GPU cost, instead of arguing it.
 - Prose, your reply included → **unslop**. Docs, commit messages, and paper text → **technical-writing**.
@@ -159,4 +170,4 @@ Match the task to a playbook and open its steps at `playbooks/<title>.md`, with 
 
 **Engineering:** Investigation, Bug fix, Perf issue, Hillclimb, Trace forensics, Feature, Refactoring, Prototype, Authoring a skill.
 
-**Runs and sessions:** Autonomous run, Session pickup, Pause safely, Multi-phase plan, Opening a PR.
+**Runs and sessions:** Env setup, Autonomous run, Session pickup, Pause safely, Multi-phase plan, Opening a PR.

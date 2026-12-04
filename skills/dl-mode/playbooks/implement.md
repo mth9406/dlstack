@@ -16,9 +16,9 @@
 
    If nothing fits, run `architect` first.
 2. Add a file. Don't branch inside an existing module to support the new case (rule 5). If an existing module must change, pin its behavior first per `playbooks/refactoring.md`.
-3. Type every constructor argument and document each one the way the project's config system expects, so the option is discoverable from config.
+3. Any switch that changes existing behavior defaults to the baseline (rule 13). Type every constructor argument and document each one the way the project's config system expects, so the option is discoverable from config.
 4. Delegate the code to a `dl-agent` with the file path, the base class, the tensor shapes and dtypes, the config entry that selects it, and the check that proves it works.
-5. Write a tiny config that uses the new module at offline sizes: a local tiny model and synthetic or small local data, so the smoke run downloads nothing.
+5. Write a tiny config that uses the new module at offline sizes, stated as an override of an existing base config (rule 13): a local tiny model and synthetic or small local data, so the smoke run downloads nothing.
 6. Check that the config parses and selects the new module without training, using the project's dry-run or print-config path if it has one. Regenerate any option listing the project keeps.
 7. Test the math that has a known answer: a loss on a hand-built input, output shapes, an estimator on a known case (the **test-behavior-not-implementation** principle skill).
 8. Ask to run the tiny smoke run. It passes when the loss is finite and falls, the run directory holds the resolved config and provenance, the tracker has the run, and resuming continues the curve.

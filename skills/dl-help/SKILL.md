@@ -38,8 +38,9 @@ dlstack works on top of an existing codebase. It ships no project code.
 
 1. Open the project in Claude Code and start with `/dl-mode`. Its first session maps each research rule to what the project already has, such as a metric list, a raw-data checksum, a config system, and table scripts, and names the rules with no enforcement.
 2. Install the guard hook from [`dl-mode/hooks/`](../dl-mode/hooks/README.md). It blocks writes to the raw-data folder and asks before launches, installs, and commits.
-3. Set `MLFLOW_TRACKING_URI` to the team's MLflow server. For a local store, MLflow 3 needs SQLite, such as `sqlite:///mlruns/mlflow.db`.
-4. Keep a tiny config that trains on synthetic or small local data and downloads nothing. Every change is checked against it first.
+3. Put the environment in the repo at `docker/` with `/dl-mode` and its Env setup playbook: a Dockerfile, a Makefile with `build`, `run`, and `runtime-check`, and a gitignored `local.mk` for this machine's paths and GPUs.
+4. Set `MLFLOW_TRACKING_URI` to the team's MLflow server. For a local store, MLflow 3 needs SQLite, such as `sqlite:///mlruns/mlflow.db`.
+5. Keep a tiny config that trains on synthetic or small local data and downloads nothing. Every change is checked against it first.
 
 Downloads from Hugging Face Hub, Docker registries, and benchmark sites depend on the organization's allowed list. Without access, use local paths or an internal mirror (`HF_ENDPOINT`, `HF_HUB_OFFLINE=1`).
 

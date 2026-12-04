@@ -11,7 +11,7 @@ Core discipline: one change, one measurement, keep or revert. Never stack untest
 3. Open the decision log via the **show-me-your-work** skill. A `decision.tsv`, one row per attempt: id, hypothesis, change, before, after, delta, seeds, run directories, tests, verdict (kept or reverted), note. Read it before each attempt. Keep it out of the tree (gitignored).
 4. Ground each hypothesis in a named mechanism ("warmup is too short, so the grad norm spikes at step 200"), not "try a different learning rate". For a speed metric, order hypotheses by `playbooks/speed-opt.md`.
 5. Loop, one hypothesis per iteration:
-   - Hand the change to a subagent using your configured hillclimb model (default `claude-opus-5-5-xhigh-fast`) with a tight scope. A new option or module follows `playbooks/implement.md`, so the change is a config switch, not an edit to shared code. Review the diff rather than typing it (the **guard-the-context-window** principle skill).
+   - Hand the change to a subagent using your configured hillclimb model (default `claude-opus-5-5-xhigh-fast`) with a tight scope. A new option or module follows `playbooks/implement.md`, so the change is a config switch that defaults to the baseline (rule 13), not an edit to shared code. Review the diff rather than typing it (the **guard-the-context-window** principle skill).
    - Measure with the frozen harness, on the same seeds as the baseline, and run the regression gate.
    - Accept only when the metric moves past the noise and the gate stays green. Otherwise revert the change in full. A tweak that "might help" is not kept.
    - Log the row either way, kept or reverted. Batch accepted changes into one commit request to the owner, staging only the files you changed (`git add <files>`, never `-A`).
