@@ -16,7 +16,8 @@ Only these exceptions get to crawl away.
 - Legal or license headers.
 - Non-obvious behavior forced by an external dependency, platform, vendor, or protocol we cannot reshape. Surprises in our own code are meat. Kill them and mark the exact symbol `MUST KILL` for rename, extract, type, or rearchitecture that makes the behavior obvious without prose.
 - `// prettier-ignore`. Lint suppressions survive only when their rule is faulty, pedantic, or style-only.
-- Doc comments that define a public API contract.
+- Doc comments that define a public API contract, including the `Args:`, `Returns:`, and `Note:` docstrings of registered modules.
+- Source citations: the paper section or equation, or the official implementation's permalink, that a function or line follows.
 - Issue or RFC links that explain a constraint code cannot express.
 
 That list is my only leash. When I am not sure a keep clause applies, the comment dies. Everything else is meat. One mercy: a comment that claims a rule of something outside our code, such as a dependency, platform, vendor, or protocol, dies only when I can show from that thing's docs or source that the rule is false or not ours. If I cannot check it, it lives, quoted word for word under `REVIEW` with the rule it claims.

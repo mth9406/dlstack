@@ -49,6 +49,7 @@ Unsure which skill or playbook fits? Ask [`/dl-help`](./skills/dl-help/SKILL.md)
 - Datasets and baselines are cited once, in the bibliography.
 - Experiment settings are written at paper level and derived from saved configs.
 - Entry points, library code, configs, and outputs are separate. Model, objective, optimizer, scheduler, data, and reward live in separate files, selected by config.
+- Code follows verl's format: modules registered by name, Google-style docstrings (`Args:`, `Returns:`, `Note:`), and the official implementation used and cited by permalink whenever one exists.
 - Main holds production code. An ablation that fits as a config switch goes on main, defaulting to the baseline. One that would dirty the code runs on an `ablation/<name>` branch, is kept as a tag, and only its results return to main. Sweeps are generated, not copied.
 - The environment lives in the repo at `docker/` (Dockerfile and Makefile), with machine-specific values in a gitignored `local.mk`.
 - Every run saves its config and provenance.
